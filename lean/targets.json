@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-001457-90E7-MetricExceptionsAndTheRepeatedEigenvalueTest",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "reading": {
+        "en": {
+          "statement": "The graph $\\Theta_{a,b,c}$ consists of three paths of edge lengths $a,b,c$ with the same two terminals and disjoint interiors. Its edges are exactly the edges of those paths. For a graph $G$ with adjacency matrix $A$ and diagonal degree matrix $D$, put $M_e=D-eA$ for $e\\in\\{1,-1\\}$. Thus $L=M_1$ is its Laplacian and $Q=M_{-1}$ its signless Laplacian. Multiplicity means algebraic multiplicity, the order of a real root of $\\det(zI-X)$ for the matrix $X$, extended by zero at real numbers outside the spectrum. Write $\\operatorname{mm}_X(G)$ for the largest algebraic eigenvalue multiplicity of the matrix $X$ on $G$. The metric dimension $\\dim G$ is the minimum size of a set of vertices whose shortest-path distances distinguish every pair of vertices. Take integer lengths $1\\le a\\le b\\le c$ with $b\\ge2$. For every integer $m\\ge2$, each of $\\Theta_{m,m,m}$ and $\\Theta_{m,m,m+2}$ satisfies neither $\\operatorname{mm}_L(G)=\\dim G$ nor $\\operatorname{mm}_Q(G)=\\dim G$. For $\\Theta_{m,m,m}$ both maximum multiplicities equal two. For every other simple theta graph in the stated length range and each $e\\in\\{1,-1\\}$, $\\operatorname{mm}_{M_e}(G)=\\dim G$ if and only if $M_e$ has a real eigenvalue of multiplicity at least two.",
+          "title": "Metric exceptions and the repeated-eigenvalue test",
+          "value": "The known metric classification identifies the two families of dimension three. Comparing it with the spectral bound isolates the part of Problem 29 that can be decided by finding a repeated eigenvalue.\n\nThe uniform multiplicity bound rules out equality when the metric dimension is three and reduces equality to repetition when it is two. For three equal lengths, the proof chooses a recurrence parameter singular on all three paths with identical endpoint signs, giving a two-dimensional eigenspace for each matrix."
+        },
+        "zh": {
+          "statement": "图 $\\Theta_{a,b,c}$ 由三条边数分别为 $a,b,c$ 的路径组成。这三条路径共用两个端点，内部顶点两两不交，图的边恰为这三条路径的边。对邻接矩阵为 $A$、以各顶点的度为对角元的矩阵为 $D$ 的图 $G$，令 $M_e=D-eA$，其中 $e\\in\\{1,-1\\}$。拉普拉斯矩阵为 $L=M_1$，无符号拉普拉斯矩阵为 $Q=M_{-1}$。重数指代数重数，即实数作为矩阵 $X$ 的特征多项式 $\\det(zI-X)$ 的根的重数。谱以外的实数重数记为零。记 $\\operatorname{mm}_X(G)$ 为图 $G$ 的矩阵 $X$ 的最大特征值代数重数。度量维数 $\\dim G$ 是能够区分任意两个顶点的最小顶点集的大小，其中区分依据是到集合中各顶点的最短路径距离。取满足 $1\\le a\\le b\\le c$ 且 $b\\ge2$ 的整数长度。对每个整数 $m\\ge2$，$\\Theta_{m,m,m}$ 和 $\\Theta_{m,m,m+2}$ 都不满足 $\\operatorname{mm}_L(G)=\\dim G$ 和 $\\operatorname{mm}_Q(G)=\\dim G$ 中的任何一个等式。对 $\\Theta_{m,m,m}$，两种矩阵的最大重数均为二。对上述长度范围内其余任意一个简单 θ 图及每个 $e\\in\\{1,-1\\}$，$\\operatorname{mm}_{M_e}(G)=\\dim G$ 当且仅当 $M_e$ 有一个重数至少为二的实特征值。",
+          "title": "度量维数的例外与重特征值判据",
+          "value": "已知的度量维数分类确定了两个度量维数为三的图族。将其与谱重数上界比较，就能确定问题 29 中哪些情形可以通过寻找重特征值来判定。\n\n统一重数上界排除了度量维数为三时的等式，并把度量维数为二时的等式化为是否出现重特征值。三条路径等长时，证明选取一个在三条路径上均为奇异、且端点符号相同的递推参数，从而为每个矩阵得到二维特征空间。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "locator": "Manuscript lines 437–439, 512–518",
+        "path": "README.md",
+        "prior_credit": "Haobo Ma and Wenlin Zhang prove the spectral and equality consequences for Problem 29 of Alfuraidan, Khan and Sauras-Altuzarra. The metric classification is from Theorems 8 and 14 of Knor, Sedlar and Škrekovski.",
+        "revision": "bb92dc63d2fcf5081f3b6da50a1bdf2ff52e01b9",
+        "sha256": "d05f4d7dacfb5edf9659aa33bb963351292384368abcf09dbf90d821470cb6fd"
+      },
+      "state": "preparing",
+      "target_digest": "72c38a338df77553cf309c26d093d1e04cf143b5a71899bf5cde26465ec6465c"
+    }
+  }
 }
