@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The graph $\\Theta_{a,b,c}$ consists of three paths of edge lengths $a,b,c$ with the same two terminals and disjoint interiors. Its edges are exactly the edges of those paths. For a graph $G$ with adjacency matrix $A$ and diagonal degree matrix $D$, put $M_e=D-eA$ for $e\\in\\{1,-1\\}$. Thus $L=M_1$ is its Laplacian and $Q=M_{-1}$ its signless Laplacian. Multiplicity means algebraic multiplicity, the order of a real root of $\\det(zI-X)$ for the matrix $X$, extended by zero at real numbers outside the spectrum. Write $\\operatorname{mm}_X(G)$ for the largest algebraic eigenvalue multiplicity of the matrix $X$ on $G$. The metric dimension $\\dim G$ is the minimum size of a set of vertices whose shortest-path distances distinguish every pair of vertices. Take integer lengths $1\\le a\\le b\\le c$ with $b\\ge2$. For every integer $m\\ge2$, each of $\\Theta_{m,m,m}$ and $\\Theta_{m,m,m+2}$ satisfies neither $\\operatorname{mm}_L(G)=\\dim G$ nor $\\operatorname{mm}_Q(G)=\\dim G$. For $\\Theta_{m,m,m}$ both maximum multiplicities equal two. For every other simple theta graph in the stated length range and each $e\\in\\{1,-1\\}$, $\\operatorname{mm}_{M_e}(G)=\\dim G$ if and only if $M_e$ has a real eigenvalue of multiplicity at least two.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\n-- note.tex, Sections 1 and 4. Two terminals and the interior vertices of three paths.\nabbrev ThetaVertex (lengths : Fin 3 → ℕ) :=\n  Fin 2 ⊕ (Σ i : Fin 3, Fin (lengths i - 1))\n\n-- note.tex, Section 4. Adjacency consists precisely of the edges along the three paths.\ndef thetaGraph (lengths : Fin 3 → ℕ) : SimpleGraph (ThetaVertex lengths) :=\n  SimpleGraph.fromRel fun x y =>\n    match x, y with\n    | .inl u, .inl v => u = 0 ∧ v = 1 ∧ ∃ i, lengths i = 1\n    | .inl u, .inr ⟨_, j⟩ => u = 0 ∧ j.val = 0\n    | .inr ⟨i, j⟩, .inl v => v = 1 ∧ j.val + 1 = lengths i - 1\n    | .inr ⟨i, j⟩, .inr ⟨i', j'⟩ => i = i' ∧ j.val + 1 = j'.val\n\n-- note.tex, Section 4. The three path lengths in order.\nabbrev thetaLengths (a b c : ℕ) : Fin 3 → ℕ :=\n  ![a, b, c]\n\n-- note.tex, Sections 1 and 3. M_e = D - e A.\nnoncomputable def spectralMatrix {V : Type} [Fintype V]\n    (G : SimpleGraph V) (e : ℝ) : Matrix V V ℝ := by\n  classical\n  exact G.degMatrix ℝ - e • G.adjMatrix ℝ\n\n-- note.tex, Section 3. Algebraic eigenvalue multiplicity for the real symmetric matrices.\nnoncomputable def eigenMultiplicity {V : Type} [Fintype V]\n    (G : SimpleGraph V) (e eigenvalue : ℝ) : ℕ := by\n  classical\n  exact (spectralMatrix G e).charpoly.rootMultiplicity eigenvalue\n\n-- note.tex, Section 1. The largest eigenvalue multiplicity.\nnoncomputable def maxMultiplicity {V : Type} [Fintype V]\n    (G : SimpleGraph V) (e : ℝ) : ℕ :=\n  sSup (Set.range (eigenMultiplicity G e))\n\n-- note.tex, Section 1. The minimum size of a set of vertices that distinguishes distance profiles.\nnoncomputable def metricDimension {V : Type} (G : SimpleGraph V) : ℕ :=\n  sInf {n : ℕ | ∃ S : Finset V, S.card = n ∧\n    ∀ u v : V, u ≠ v → ∃ w ∈ S, G.dist u w ≠ G.dist v w}\n\ndef wishpool_target_prop : Prop :=\n  (∀ m : ℕ, 2 ≤ m →\n    let equal := thetaGraph (thetaLengths m m m)\n    let shifted := thetaGraph (thetaLengths m m (m + 2))\n    (∀ e : ℝ, (e = 1 ∨ e = -1) →\n      maxMultiplicity equal e ≠ metricDimension equal ∧\n      maxMultiplicity shifted e ≠ metricDimension shifted ∧\n      maxMultiplicity equal e = 2)) ∧\n  (∀ a b c : ℕ, 1 ≤ a → a ≤ b → b ≤ c → 2 ≤ b →\n    ¬ (a = b ∧ (c = a ∨ c = a + 2)) →\n    let G := thetaGraph (thetaLengths a b c)\n    ∀ e : ℝ, (e = 1 ∨ e = -1) →\n      (maxMultiplicity G e = metricDimension G ↔\n        ∃ eigenvalue : ℝ, 2 ≤ eigenMultiplicity G e eigenvalue))\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-bb92dc63d2fcf5081f3b6da50a1bdf2ff52e01b9",
+  "reading": {
+    "en": {
+      "contribution": "The uniform multiplicity bound rules out equality when the metric dimension is three and reduces equality to repetition when it is two. For three equal lengths, the proof chooses a recurrence parameter singular on all three paths with identical endpoint signs, giving a two-dimensional eigenspace for each matrix.",
+      "credit": "Haobo Ma and Wenlin Zhang prove the spectral and equality consequences for Problem 29 of Alfuraidan, Khan and Sauras-Altuzarra. The metric classification is from Theorems 8 and 14 of Knor, Sedlar and Škrekovski.",
+      "motivation": "The known metric classification identifies the two families of dimension three. Comparing it with the spectral bound isolates the part of Problem 29 that can be decided by finding a repeated eigenvalue.",
+      "statement": "The graph $\\Theta_{a,b,c}$ consists of three paths of edge lengths $a,b,c$ with the same two terminals and disjoint interiors. Its edges are exactly the edges of those paths. For a graph $G$ with adjacency matrix $A$ and diagonal degree matrix $D$, put $M_e=D-eA$ for $e\\in\\{1,-1\\}$. Thus $L=M_1$ is its Laplacian and $Q=M_{-1}$ its signless Laplacian. Multiplicity means algebraic multiplicity, the order of a real root of $\\det(zI-X)$ for the matrix $X$, extended by zero at real numbers outside the spectrum. Write $\\operatorname{mm}_X(G)$ for the largest algebraic eigenvalue multiplicity of the matrix $X$ on $G$. The metric dimension $\\dim G$ is the minimum size of a set of vertices whose shortest-path distances distinguish every pair of vertices. Take integer lengths $1\\le a\\le b\\le c$ with $b\\ge2$. For every integer $m\\ge2$, each of $\\Theta_{m,m,m}$ and $\\Theta_{m,m,m+2}$ satisfies neither $\\operatorname{mm}_L(G)=\\dim G$ nor $\\operatorname{mm}_Q(G)=\\dim G$. For $\\Theta_{m,m,m}$ both maximum multiplicities equal two. For every other simple theta graph in the stated length range and each $e\\in\\{1,-1\\}$, $\\operatorname{mm}_{M_e}(G)=\\dim G$ if and only if $M_e$ has a real eigenvalue of multiplicity at least two.",
+      "title": "Metric exceptions and the repeated-eigenvalue test"
+    },
+    "zh": {
+      "contribution": "统一重数上界排除了度量维数为三时的等式，并把度量维数为二时的等式化为是否出现重特征值。三条路径等长时，证明选取一个在三条路径上均为奇异、且端点符号相同的递推参数，从而为每个矩阵得到二维特征空间。",
+      "credit": "Haobo Ma 和 Wenlin Zhang 证明了 Alfuraidan、Khan 和 Sauras-Altuzarra 的问题 29 所涉及的谱结论和等式判据。度量维数分类来自 Knor、Sedlar 和 Škrekovski 的定理 8 和定理 14。",
+      "motivation": "已知的度量维数分类确定了两个度量维数为三的图族。将其与谱重数上界比较，就能确定问题 29 中哪些情形可以通过寻找重特征值来判定。",
+      "statement": "图 $\\Theta_{a,b,c}$ 由三条边数分别为 $a,b,c$ 的路径组成。这三条路径共用两个端点，内部顶点两两不交，图的边恰为这三条路径的边。对邻接矩阵为 $A$、以各顶点的度为对角元的矩阵为 $D$ 的图 $G$，令 $M_e=D-eA$，其中 $e\\in\\{1,-1\\}$。拉普拉斯矩阵为 $L=M_1$，无符号拉普拉斯矩阵为 $Q=M_{-1}$。重数指代数重数，即实数作为矩阵 $X$ 的特征多项式 $\\det(zI-X)$ 的根的重数。谱以外的实数重数记为零。记 $\\operatorname{mm}_X(G)$ 为图 $G$ 的矩阵 $X$ 的最大特征值代数重数。度量维数 $\\dim G$ 是能够区分任意两个顶点的最小顶点集的大小，其中区分依据是到集合中各顶点的最短路径距离。取满足 $1\\le a\\le b\\le c$ 且 $b\\ge2$ 的整数长度。对每个整数 $m\\ge2$，$\\Theta_{m,m,m}$ 和 $\\Theta_{m,m,m+2}$ 都不满足 $\\operatorname{mm}_L(G)=\\dim G$ 和 $\\operatorname{mm}_Q(G)=\\dim G$ 中的任何一个等式。对 $\\Theta_{m,m,m}$，两种矩阵的最大重数均为二。对上述长度范围内其余任意一个简单 θ 图及每个 $e\\in\\{1,-1\\}$，$\\operatorname{mm}_{M_e}(G)=\\dim G$ 当且仅当 $M_e$ 有一个重数至少为二的实特征值。",
+      "title": "度量维数的例外与重特征值判据"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-001457-90E7-MetricExceptionsAndTheRepeatedEigenvalueTest",
+  "review_scope": {
+    "boundary_cases": "The endpoints $m=2$ and a single direct edge are included in their respective cases. The equality equivalence applies independently to each matrix.",
+    "correspondence": {
+      "conclusion": "Neither equality holds in either metric-exception family. For equal lengths both maximum multiplicities are two. For all other simple theta graphs the equality for each matrix holds if and only if that matrix has a repeated eigenvalue.",
+      "correspondence": "The two inequalities and the equal-length maximum are asserted separately for each sign and every m≥2. On sorted simple triples the negated test `a = b ∧ (c = a ∨ c = a + 2)` excludes exactly the two families in note.tex lines 512–524, with (2,2,2) and (2,2,4) in those families and (1,2,2) in the complement. A real characteristic root of multiplicity at least two expresses the repeated-eigenvalue condition, and the other-result fields correctly credit the metric classification used in the proof.",
+      "definitions": "A simple theta graph $\\Theta_{a,b,c}$ consists of three internally disjoint paths of edge lengths $a,b,c$ with the same two terminals, with precisely the edges along those paths. For adjacency matrix $A$ and diagonal degree matrix $D$, $M_e=D-eA$, with $L=M_1$ and $Q=M_{-1}$. Multiplicity is algebraic eigenvalue multiplicity and $\\operatorname{mm}_X$ is the maximum of it over the spectrum of $X$. The metric dimension $\\dim G$ is the minimum cardinality of a set of vertices whose graph-distance profiles distinguish all vertices. The metric exceptions are $\\Theta_{m,m,m}$ and $\\Theta_{m,m,m+2}$ for $m\\ge2$.",
+      "hypotheses": "The exceptional graphs have $m\\ge2$. The other case takes $1\\le a\\le b\\le c$, $b\\ge2$ and excludes $a=b$ with $c=a$ or $c=a+2$.",
+      "reviewer": "site-review-tpSBe7xdwmxbLBkRj5Dw8ZMRrdUBTGbM5jJ1m7ojcL8",
+      "scope": "Original curated target direct-64d872df7339da53da791a29 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "The graph $\\Theta_{a,b,c}$ consists of three paths of edge lengths $a,b,c$ with the same two terminals and disjoint interiors. Its edges are exactly the edges of those paths. For a graph $G$ with adjacency matrix $A$ and diagonal degree matrix $D$, put $M_e=D-eA$ for $e\\in\\{1,-1\\}$. Thus $L=M_1$ is its Laplacian and $Q=M_{-1}$ its signless Laplacian. Multiplicity means algebraic multiplicity, the order of a real root of $\\det(zI-X)$ for the matrix $X$, extended by zero at real numbers outside the spectrum. Write $\\operatorname{mm}_X(G)$ for the largest algebraic eigenvalue multiplicity of the matrix $X$ on $G$. The metric dimension $\\dim G$ is the minimum size of a set of vertices whose shortest-path distances distinguish every pair of vertices. Take integer lengths $1\\le a\\le b\\le c$ with $b\\ge2$. For every integer $m\\ge2$, each of $\\Theta_{m,m,m}$ and $\\Theta_{m,m,m+2}$ satisfies neither $\\operatorname{mm}_L(G)=\\dim G$ nor $\\operatorname{mm}_Q(G)=\\dim G$. For $\\Theta_{m,m,m}$ both maximum multiplicities equal two. For every other simple theta graph in the stated length range and each $e\\in\\{1,-1\\}$, $\\operatorname{mm}_{M_e}(G)=\\dim G$ if and only if $M_e$ has a real eigenvalue of multiplicity at least two."
+    },
+    "dependencies": "Knor–Sedlar–Škrekovski's metric classification, the uniform spectral bound, and the equal-sign three-singular-path argument for $\\Theta_{m,m,m}$.",
+    "domains": "$m,a,b,c$ are natural edge lengths. $e\\in\\{1,-1\\}$ and the spectral variable is real.",
+    "nonvacuity": "The accompanying theta-census.json includes $(2,2,2)$ and $(2,2,4)$ for the two exceptional cases and $(1,2,2)$ for the complementary case.",
+    "preparer": "site-publication-bb92dc63d2fcf5081f3b6da50a1bdf2ff52e01b9",
+    "reviewer": "site-review-tpSBe7xdwmxbLBkRj5Dw8ZMRrdUBTGbM5jJ1m7ojcL8",
+    "source_sha256": "d05f4d7dacfb5edf9659aa33bb963351292384368abcf09dbf90d821470cb6fd",
+    "target_digest": "72c38a338df77553cf309c26d093d1e04cf143b5a71899bf5cde26465ec6465c"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 437–439, 512–518",
+    "path": "README.md",
+    "prior_credit": "Haobo Ma and Wenlin Zhang prove the spectral and equality consequences for Problem 29 of Alfuraidan, Khan and Sauras-Altuzarra. The metric classification is from Theorems 8 and 14 of Knor, Sedlar and Škrekovski.",
+    "revision": "bb92dc63d2fcf5081f3b6da50a1bdf2ff52e01b9",
+    "sha256": "d05f4d7dacfb5edf9659aa33bb963351292384368abcf09dbf90d821470cb6fd"
+  },
+  "source_digest": "d05f4d7dacfb5edf9659aa33bb963351292384368abcf09dbf90d821470cb6fd",
+  "sources": {
+    "README.md": {
+      "sha256": "d05f4d7dacfb5edf9659aa33bb963351292384368abcf09dbf90d821470cb6fd"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n-- note.tex, Sections 1 and 4. Two terminals and the interior vertices of three paths.\nabbrev ThetaVertex (lengths : Fin 3 → ℕ) :=\n  Fin 2 ⊕ (Σ i : Fin 3, Fin (lengths i - 1))\n\n-- note.tex, Section 4. Adjacency consists precisely of the edges along the three paths.\ndef thetaGraph (lengths : Fin 3 → ℕ) : SimpleGraph (ThetaVertex lengths) :=\n  SimpleGraph.fromRel fun x y =>\n    match x, y with\n    | .inl u, .inl v => u = 0 ∧ v = 1 ∧ ∃ i, lengths i = 1\n    | .inl u, .inr ⟨_, j⟩ => u = 0 ∧ j.val = 0\n    | .inr ⟨i, j⟩, .inl v => v = 1 ∧ j.val + 1 = lengths i - 1\n    | .inr ⟨i, j⟩, .inr ⟨i', j'⟩ => i = i' ∧ j.val + 1 = j'.val\n\n-- note.tex, Section 4. The three path lengths in order.\nabbrev thetaLengths (a b c : ℕ) : Fin 3 → ℕ :=\n  ![a, b, c]\n\n-- note.tex, Sections 1 and 3. M_e = D - e A.\nnoncomputable def spectralMatrix {V : Type} [Fintype V]\n    (G : SimpleGraph V) (e : ℝ) : Matrix V V ℝ := by\n  classical\n  exact G.degMatrix ℝ - e • G.adjMatrix ℝ\n\n-- note.tex, Section 3. Algebraic eigenvalue multiplicity for the real symmetric matrices.\nnoncomputable def eigenMultiplicity {V : Type} [Fintype V]\n    (G : SimpleGraph V) (e eigenvalue : ℝ) : ℕ := by\n  classical\n  exact (spectralMatrix G e).charpoly.rootMultiplicity eigenvalue\n\n-- note.tex, Section 1. The largest eigenvalue multiplicity.\nnoncomputable def maxMultiplicity {V : Type} [Fintype V]\n    (G : SimpleGraph V) (e : ℝ) : ℕ :=\n  sSup (Set.range (eigenMultiplicity G e))\n\n-- note.tex, Section 1. The minimum size of a set of vertices that distinguishes distance profiles.\nnoncomputable def metricDimension {V : Type} (G : SimpleGraph V) : ℕ :=\n  sInf {n : ℕ | ∃ S : Finset V, S.card = n ∧\n    ∀ u v : V, u ≠ v → ∃ w ∈ S, G.dist u w ≠ G.dist v w}\n\ndef wishpool_target_prop : Prop :=\n  (∀ m : ℕ, 2 ≤ m →\n    let equal := thetaGraph (thetaLengths m m m)\n    let shifted := thetaGraph (thetaLengths m m (m + 2))\n    (∀ e : ℝ, (e = 1 ∨ e = -1) →\n      maxMultiplicity equal e ≠ metricDimension equal ∧\n      maxMultiplicity shifted e ≠ metricDimension shifted ∧\n      maxMultiplicity equal e = 2)) ∧\n  (∀ a b c : ℕ, 1 ≤ a → a ≤ b → b ≤ c → 2 ≤ b →\n    ¬ (a = b ∧ (c = a ∨ c = a + 2)) →\n    let G := thetaGraph (thetaLengths a b c)\n    ∀ e : ℝ, (e = 1 ∨ e = -1) →\n      (maxMultiplicity G e = metricDimension G ↔\n        ∃ eigenvalue : ℝ, 2 ≤ eigenMultiplicity G e eigenvalue))\n",
+    "state": "preparing",
+    "target_digest": "72c38a338df77553cf309c26d093d1e04cf143b5a71899bf5cde26465ec6465c"
+  },
+  "target_id": "proposition"
+}
